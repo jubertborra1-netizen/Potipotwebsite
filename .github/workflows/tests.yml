@@ -1,0 +1,98 @@
+name: Backend Regression Tests
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+  workflow_dispatch:
+
+jobs:
+  regression:
+    name: Rooms + Bookings + Auth + Admin
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --eval 'db.runCommand({ ping: 1 })' --quiet"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      MONGO_URL: mongodb://localhost:27017
+      DB_NAME: potipot_ci
+      JWT_SECRET: ci-test-secret-not-for-production
+      LEADER_PASSWORD: PotipotAdmin2026!
+      ADMIN_EMAIL: admin@potipotgateway.com
+      ADMIN_PASSWORD: admin123
+      STRIPE_SECRET_KEY: sk_test_ci_dummy
+      MOCK_STRIPE: "true"
+      SENDER_EMAIL: noreply@potipotgateway.com
+      FRONTEND_URL: http://localhost:3000
+      REACT_APP_BACKEND_URL: http://localhost:8001
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt --extra-index-url https://d33sy5i8bnduwe.cloudfront.net/simple/
+
+      - name: Start FastAPI backend
+        working-directory: backend
+        run: |
+          nohup uvicorn server:app --host 0.0.0.0 --port 8001 --workers 1 \
+            > /tmp/backend.log 2>&1 &
+          echo $! > /tmp/backend.pid
+
+      - name: Wait for backend to be ready
+        run: |
+          for i in {1..30}; do
+            if curl -sf http://localhost:8001/api/rooms > /dev/null; then
+              echo "Backend is up on attempt $i"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Backend failed to start"
+          cat /tmp/backend.log || true
+          exit 1
+
+      - name: Run regression tests
+        working-directory: backend
+        run: pytest tests/test_regression.py -v --tb=short
+
+      - name: Backend logs (on failure)
+        if: failure()
+        run: cat /tmp/backend.log || true
+
+      - name: Discord notification on failure
+        if: failure() && env.DISCORD_WEBHOOK_URL != ''
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          curl -H "Content-Type: application/json" \
+            -d "{\"content\":\"❌ Potipot Gateway CI failed on \`${GITHUB_REF#refs/heads/}\` (${GITHUB_SHA:0:7}) — <${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}>\"}" \
+            "$DISCORD_WEBHOOK_URL"
+
+      - name: Stop backend
+        if: always()
+        run: |
+          if [ -f /tmp/backend.pid ]; then
+            kill $(cat /tmp/backend.pid) || true
+          fi

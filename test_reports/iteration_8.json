@@ -1,0 +1,41 @@
+{
+  "summary": "Verified backend GET /api/rooms/room_loghouse_upper and GET /api/rooms. The cold-shower disclosure required by the bug fix is NOT present in the API response — the description returned by the API is the OLD version without 'units B1, B2, B3 & B8 have cold shower only' or 'hot shower available in B4–B7'. Root cause identified in startup.py. Frontend testing skipped because backend already fails the primary requirement (rendering old text is expected given API returns old text).",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/rooms/room_loghouse_upper",
+        "issue": "Description does NOT contain the required cold-shower disclosure. Actual response ends at '...booked as one for ₱20,000/night.' — missing 'Note: units B1, B2, B3 & B8 have cold shower only — hot shower available in B4–B7.' Same missing text on GET /api/rooms entry.",
+        "priority": "CRITICAL"
+      }
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "/rooms → Loghouse Villa filter → Upper Log House B1 to B8 card",
+        "issue": "Card will render the OLD description (no disclosure) because the API itself returns old text. This will cascade until the backend is fixed. Frontend code (RoomsPage.js) reads room.description directly — no frontend change needed once API is corrected.",
+        "affected_selectors": ["room card description <p class='line-clamp-3'>"]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Fix /app/backend/startup.py ROOM_FIELD_SYNC entry for 'room_loghouse_upper' (lines 119–125): append the disclosure sentence to the description string so it matches /app/backend/catalog.py ROOMS_SEED. Currently the SYNC overwrites the fresh-install seed on every startup, effectively erasing the fix.",
+    "Correct description string to end with: '... booked as one for ₱20,000/night. Note: units B1, B2, B3 & B8 have cold shower only — hot shower available in B4–B7.' (this is exactly what catalog.py already has).",
+    "After fix, restart backend (sudo supervisorctl restart backend) so startup.py runs and syncs the new description into MongoDB, then re-verify via curl and /rooms page."
+  ],
+  "critical_code_review_comments": [
+    "startup.py ROOM_FIELD_SYNC is a duplicate source of truth for room fields — it silently shadows catalog.py ROOMS_SEED for existing DBs. Any content change (like this cold-shower disclosure) requires editing BOTH files, which is error-prone. Recommend: either drop ROOM_FIELD_SYNC entirely and rely on a single seed pass with $set for whitelisted fields sourced from catalog.py, OR add a code comment/checklist reminding maintainers to update both files.",
+    "The bug repro proves the current dual-source design bit the team: catalog.py was updated correctly, but startup.py's stale copy erased it at startup."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "0% (primary assertion failed)", "frontend": "not tested — blocked by backend"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "After main agent fixes startup.py ROOM_FIELD_SYNC['room_loghouse_upper']['description'], verify via: curl -s $REACT_APP_BACKEND_URL/api/rooms/room_loghouse_upper | grep -o 'cold shower only' — should return a match. Then on /rooms page, filter by 'Loghouse Villa' and inspect innerText of the description <p> on the 'Upper Log House B1 to B8' card. Lower Log House B4-B7 must remain unchanged (no cold-shower text). All other room descriptions confirmed intact in this iteration (WSH 3, WSH 4, Attic 1, Attic 2 3F, Beachfront A2-A5, Riverview Villa Suite).",
+  "rca of the issue": "startup.py has a ROOM_FIELD_SYNC dict that force-$sets canonical fields on every startup for existing rooms. The room_loghouse_upper entry there (lines 119–125) still contains the OLD description without the cold-shower disclosure. On each backend boot this overwrites the correct value from catalog.py ROOMS_SEED (which is only applied on $setOnInsert). Fix: update the description string inside startup.py ROOM_FIELD_SYNC['room_loghouse_upper'] to match catalog.py exactly (append 'Note: units B1, B2, B3 & B8 have cold shower only — hot shower available in B4–B7.'), then restart backend."
+}

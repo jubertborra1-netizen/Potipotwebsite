@@ -1,0 +1,18 @@
+{
+  "name": "Potipot Gateway Resort",
+  "short_name": "Potipot",
+  "description": "Your tropical paradise in Candelaria, Zambales — book your stay at Potipot Gateway Resort.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1220",
+  "theme_color": "#0284c7",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}

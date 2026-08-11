@@ -1,0 +1,23 @@
+{
+  "summary": "Re-verified both bugs flagged in iteration_4 on /booking/custom. Both fixes work correctly end-to-end. (1) Breakfast auto-flip now fires when user clicks a different accommodation card: beachfront->Standards enables breakfast (amber ring on cb-breakfast-with, Breakfast line appears, total recomputes with +₱350/pax/night), Standards->beachfront disables it (cb-breakfast-without becomes active, Breakfast line disappears), beachfront->house auto-enables. (2) Extra-pax subtitle now shows 'beyond base cap of {BASE_PAX_PER_UNIT * units}' as expected (2 for 1 unit, 4 for 2 units) across all classes. Pricing regressions still pass to the peso and URL ?breakfast=false override still works on initial mount.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "autoPickRoom() (line 41) still uses legacy thresholds (10, 4) tied to the OLD room.capacity semantics. With base_pax=2 everywhere, consider revisiting these thresholds or documenting intent — not a bug but a semantic drift worth cleaning.",
+    "initialUnits (line 60) still divides by room.capacity. Math works but the 'capacity' field now means max-pax, not base-pax. Consider renaming to `maxPax` + adding `basePax` per accommodation for clarity."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "n/a (frontend-only retest)", "frontend": "100% — both flagged bugs fixed, all 8 spec cases verified"},
+  "test_credentials": "n/a (public page)",
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Verified cases on preview URL: (a) /booking/custom?guests=15 -> beachfront selected, breakfast OFF, extra-pax 'beyond base cap of 4' (units=2). (b) Click cb-room-rooms -> breakfast auto-ON, Breakfast × 15 × 1n ₱5,250 appears, total ₱19,622. (c) Click cb-room-beachfront -> breakfast auto-OFF, line removed. (d) Click cb-room-house -> breakfast auto-ON. (e) guests=4&room=rooms -> ₱5,665, 'beyond base cap of 2'. (f) guests=10&room=house -> ₱16,892, 'beyond base cap of 2'. (g) guests=8&room=house (units=1) -> 'beyond base cap of 2'. (h) guests=4&room=rooms&breakfast=false -> Breakfast line absent, cb-breakfast-without active, total ₱4,223 (URL override intact).",
+  "rca of the issue": "N/A — both bugs from iteration_4 verified fixed. The inline setWithBreakfast(opt.breakfastIncluded !== false) in the card onClick handler (line 258) correctly toggles breakfast on class change while preserving URL override on initial mount (since URL override only seeds useState). The subtitle at line 731-732 now uses BASE_PAX_PER_UNIT * units matching the pricing math."
+}

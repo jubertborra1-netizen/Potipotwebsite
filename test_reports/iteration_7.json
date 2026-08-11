@@ -1,0 +1,43 @@
+{
+  "summary": "Backend regression + frontend flow testing for Potipot Gateway. Backend: 21/21 pytest tests pass; /api/rooms returns 13 rooms (review said 12; actual code has 13 incl. Big House 2nd Floor A) in canonical order with correct pricing/capacity for WSH 3/WSH 4, Riverside Villa Suite, Log House B-labels, DKB/JPG capacity=2. Frontend: RoomsPage badges (amber ₱800/blue ₱500) correct on all 13 cards, hero image loads. BookingPage new pax picker works perfectly (A1-4 stepper disabled for cap=2; WSH 3 +2 pax → ₱1,600 amber line; Attic 2 3F +5 pax → ₱2,500 blue line, max 18). BookingPage T&C checkbox lockout works. AboutPage 'Life at the Resort' 3-photo strip renders. TermsPage renders full content. TeamBuilding tb-line-menu-picks + weekday switch + tb-lead-time-notice removed all confirmed. DownpaymentNotice contains only Manual Bank Transfer block (no 'Option A'). HOWEVER — T&C checkbox is MISSING from BOTH TeamBuildingBookingPage.js and CustomizedBookingCheckoutPage.js. The `agreedToTerms` state is declared (line 59 tb / line 74 cb) but never rendered as a checkbox and never used to disable the submit button. This contradicts review-request item #9 which requires T&C lockout on all three checkout pages.",
+  "backend_issues": { "critical": [], "minor": [] },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "TeamBuildingBookingPage.js", "issue": "T&C checkbox NOT rendered in UI. `agreedToTerms` state declared at line 59 but never bound to any input. `tb-checkout` submit button is enabled by default (only guarded by isProcessing). Review-request #9 requires the checkbox to gate the submit button.", "selector": "[data-testid='tb-checkout'] / missing [data-testid='tb-terms-checkbox']", "priority": "HIGH"},
+      {"component": "CustomizedBookingCheckoutPage.js", "issue": "T&C checkbox NOT rendered in UI. `agreedToTerms` state declared at line 74 but never bound to any input. `cb-checkout` submit button is enabled by default (only guarded by isProcessing). Review-request #9 requires the checkbox to gate the submit button.", "selector": "[data-testid='cb-checkout'] / missing [data-testid='cb-terms-checkbox']", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "verified_flows": {
+    "rooms_api_order_pricing": "PASS — 13 rooms, WSH 3/4 ₱4,400 cap 6, Riverside Villa Suite ₱18,000 cap 20, Upper/Lower Log House ₱2,800 cap 2, JPG ₱3,500 cap 2, DKB cap 2.",
+    "rooms_page_badges": "PASS — Attic 1, Attic 2 3F, Riverside Villa Suite show blue '2 pax base · +₱500 / extra pax · no breakfast'. All other 10 rooms show amber '2 pax base · +₱800 / extra pax · breakfast included'. Hero image (loghouse externalCDN) loads (naturalWidth=1501).",
+    "booking_a1_4_pax_picker": "PASS — base-pax='2 pax', extra-pax-plus DISABLED, count stays 0, no extra-pax-line rendered.",
+    "booking_wsh3_extra_pax": "PASS — +2 pax: 'Extra pax · 2 × ₱800/night × 1n = ₱1,600', amber tone, breakfast-included caption. Subtotal ₱6,000.",
+    "booking_attic2_extra_pax": "PASS — +5 pax: 'Extra pax · 5 × ₱500/night × 1n = ₱2,500', BLUE tone (bg-blue-50 text-blue-800 border-blue-200), 'no breakfast' caption. Max cap 18 verified.",
+    "booking_terms_lockout": "PASS on BookingPage.js — submit disabled without checkbox; enabled after check + all required fields.",
+    "terms_page": "PASS — toiletries, pet fee (₱500), cooking rules (Riverview Villa only), swimwear (pool attire wording), cancellation policy all present.",
+    "about_photo_strip": "PASS — about-photo-strip + 3 photo tiles (sunset volleyball / basketball / hammock groves) visible between 'Your Gateway to Relaxation' and 'Amenities & Experiences'.",
+    "tb_menu_picks": "PASS — tb-line-menu-picks renders 'CHOSEN MENU' with Lunch/Dinner selected items and 'Breakfast: Chef's daily rotation (c/o Potipot)'.",
+    "tb_weekday_switch": "PASS — weekday shows ₱2,300/head, weekend ₱2,800/head.",
+    "tb_lead_time_notice_removed": "PASS — tb-lead-time-notice element absent.",
+    "downpayment_notice": "PASS — Only 'Manual Bank Transfer' block (China Bank / Potipot Gateway Resort / 1234-5678-90) with Copy Account Number. No 'Option A' text anywhere in DownpaymentNotice.jsx source or rendered output."
+  },
+  "test_report_links": ["/app/backend/tests/backend_test.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Add the T&C checkbox UI to /app/frontend/src/pages/TeamBuildingBookingPage.js: wire `agreedToTerms`/`setAgreedToTerms` to a checkbox input (data-testid='tb-terms-checkbox') placed above `tb-checkout`, and change the submit button to `disabled={isProcessing || !agreedToTerms}`. Include a link to /terms.",
+    "Add the T&C checkbox UI to /app/frontend/src/pages/CustomizedBookingCheckoutPage.js: wire `agreedToTerms`/`setAgreedToTerms` to a checkbox input (data-testid='cb-terms-checkbox') placed above `cb-checkout`, and change `disabled={isProcessing}` to `disabled={isProcessing || !agreedToTerms}`."
+  ],
+  "critical_code_review_comments": [
+    "Both TeamBuildingBookingPage.js (line 59) and CustomizedBookingCheckoutPage.js (line 74) declare `const [agreedToTerms, setAgreedToTerms] = useState(false)` but the setter is never called and the flag is never read — dead state indicating a partial/forgotten implementation.",
+    "TeamBuildingBookingPage tb-pax display element seems to render as empty text when pax slider is programmatically set (may just be React synchronous state) — worth verifying manual slider drag still updates the summary correctly.",
+    "Review request lists /book/team-building and /book/customized as URLs; actual routes are /booking/team-building and /booking/custom. Not a bug, but doc drift."
+  ],
+  "updated_files": ["/app/backend/tests/backend_test.py (updated room count 7→13, replaced retired room_loghouse_double with room_loghouse_upper, added pricing/capacity/order assertions)"],
+  "success_rate": {"backend": "100% (21/21 pytest)", "frontend": "~85% — 2 pages missing T&C checkbox implementation"},
+  "test_credentials": "Head admin jubertborra1@gmail.com / PotipotAdmin2026! verified; regular admin admin@potipotgateway.com / admin123 verified.",
+  "seed_data_creation": "None",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "13 rooms in ROOMS_SEED (Big House 2nd Floor A is still present alongside the new WSH 3/WSH 4/Riverside Villa Suite). Rooms page uses `locationBadges` sub-labels (BEACHFRONT-ATTIC1, LOGHOUSE-UPPER, WSH 3, RIVERSIDE-JPG etc). Pax picker: base 2 pax fixed; stepper disabled when capacity ≤ 2; blue tone (bg-blue-50 border-blue-200) at ₱500/head for Attic 1, Attic 2 3F, Riverside Villa Suite; amber tone at ₱800/head for the rest. T&C wiring: BookingPage.js is fully wired (booking-terms-checkbox + booking-terms-link + booking-submit-btn disabled binding); TeamBuildingBookingPage.js and CustomizedBookingCheckoutPage.js declare `agreedToTerms` state only — checkbox JSX + disabled binding still to be added by main agent."
+}

@@ -1,0 +1,9 @@
+crons:
+  - name: tiktok-video-sync
+    description: "Refreshes the cached @potipotgatewayresort TikTok video list every 6 hours"
+    # Every 6 hours (TikTok cover_image_url TTL is ~6h, so this keeps thumbnails fresh).
+    cron: "0 */6 * * *"
+    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    endpoint: "{{BASE_URL}}/api/tiktok/webhook-sync"
+    method: POST
+    enabled: true

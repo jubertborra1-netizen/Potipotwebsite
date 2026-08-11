@@ -1,0 +1,28 @@
+{
+  "summary": "Regression testing of Potipot Gateway after homepage + checkout refactor. Backend rooms/images/booking APIs green (5/5). Frontend flows validated: homepage 4 sections render, hero+activity+pax+TB Book Now buttons all navigate correctly with URL params, preset ?addon=karaoke|bonfire|bar arrives with aria-pressed=true, ?guests=7 auto-selects House Only (units=1), ?guests=15 auto-selects Beachfront with units=2 (cap 24 ≥15), TB math ₱89,610 exact for pax=30 overnight weekend+karaoke+bar, CB math ₱3,605 exact for rooms×1×1n guests=4 breakfast=on, individual-room BookingPage updates total live on addon toggle (₱2,800 → ₱4,300 with karaoke). Backend booking POST persists and total matches within tolerance.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_regression.py",
+    "/app/test_reports/pytest/regression.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Console shows repeated GET /api/auth/me 401 errors for unauthenticated visitors on every page — benign but noisy; consider silencing (treat 401 as expected 'not logged in').",
+    "CustomizedBookingCheckoutPage.js is 783 lines and TeamBuildingBookingPage.js is 652 lines — both exceed the 700-line guideline; recommend extracting ADDONS/ACCOMMODATIONS/PACKAGES catalogs and the pricing useMemo into shared modules (they are duplicated between the two files).",
+    "ADDONS catalog is duplicated in 3 places (HomePage ACTIVITIES, CustomizedBookingCheckoutPage ADDONS, TeamBuildingBookingPage ADDONS) and also on the server (ADD_ON_CATALOG in server.py) — DRY violation, risk of drift. Note the key 'bar' (frontend) vs 'mobile_bar' (backend) mismatch; frontend 'bar' addon is NOT in server ADD_ON_CATALOG so if a real booking POSTs add_ons=['bar'] it will silently be $0 server-side.",
+    "server.py ADD_ON_CATALOG breakfast price is 350 but frontend BREAKFAST_PER_GUEST_PER_NIGHT is 250 — divergent pricing between UI estimate and server persistence.",
+    "server.py is 990 lines — should be split into routers (auth/rooms/bookings/admin/payments)."
+  ],
+  "updated_files": ["/app/backend/tests/test_regression.py"],
+  "success_rate": {"backend": "100% (5/5)", "frontend": "100% of scoped flows"},
+  "test_credentials": "admin@potipotgateway.com / admin123 (used briefly for booking auth-optional); jubertborra1@gmail.com / PotipotAdmin2026! (available, not used)",
+  "seed_data_creation": "Created one TEST_ booking via POST /api/bookings during backend regression (loghouse, 1 night, karaoke+bonfire).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "test_regression.py covers rooms list, image content-type, booking POST math (loghouse+karaoke+bonfire = ₱5,300) and 404 for invalid room. Frontend UI flows validated via public URL. Key math checkpoints memorized: TB overnight pax=30 weekend +karaoke +bar → ₱89,610; CB rooms×1×1n guests=4 breakfast=on → ₱3,605. Note the 'bar' vs 'mobile_bar' addon-key mismatch between frontend and backend — if server-side add-on totals are ever asserted for the 'bar' key on individual-room bookings, they will be ₱0."
+}

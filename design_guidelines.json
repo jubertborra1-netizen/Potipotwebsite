@@ -1,0 +1,128 @@
+{
+  "project_context": {
+    "name": "Potipotgateway Resort",
+    "type": "hybrid_fullstack",
+    "goal": "Deliver an editorial-grade, cohesive single-page design that orchestrates a deliberate light-and-dark rhythm. Avoid 'AI slop' gradients. Use a premium, tropical resort aesthetic driven by deep ocean blues and warm sand.",
+    "key_constraint": "Use ONLY user-provided team-building photos. No stock photos. Brand name must be prominent. No emojis for icons."
+  },
+  "design_principles": [
+    "Fusion over Imitation: Combine high-end editorial layouts (Vogue, Kinfolk) with crisp, functional SaaS booking flows.",
+    "Emotion First: The transition from light to dark sections represents a Day-to-Night tropical arc. Color choices map to the feeling of the specific section (e.g., Bonfire add-ons in dark mode, Island Tours in light mode).",
+    "Content is King: The typography and the user-provided team photos do the heavy lifting. No generic background images across the whole page—photos are treated as curated art pieces.",
+    "Asymmetry & Tension: Break out of centered-everything layouts. Use 'Bento' style asymmetric grids for the photo strip.",
+    "No Transparent Backgrounds on Overlays: Any sticky header or modal must use solid or heavily blurred (backdrop-blur-xl + bg-white/80) backgrounds to ensure legibility."
+  ],
+  "typography": {
+    "pairing_strategy": "Editorial Luxury + Modern Utility",
+    "primary_font": {
+      "name": "Cormorant Garamond",
+      "usage": "H1, H2, large display numbers, blockquotes. Delivers the 'resort/luxury' feel.",
+      "weights": "Light (300), Regular (400), SemiBold (600)"
+    },
+    "secondary_font": {
+      "name": "Outfit",
+      "usage": "Body text, UI elements, buttons, form inputs, estimators. Delivers geometric, readable modernism.",
+      "weights": "Light (300), Regular (400), Medium (500)"
+    },
+    "scale": {
+      "h1": "text-5xl sm:text-6xl md:text-7xl font-light tracking-tighter leading-none",
+      "h2": "text-4xl sm:text-5xl font-light tracking-tight leading-tight",
+      "h3": "text-2xl sm:text-3xl font-normal",
+      "h4": "text-lg sm:text-xl font-medium tracking-wide uppercase",
+      "body": "text-base leading-relaxed",
+      "caption": "text-sm tracking-wide uppercase text-muted-foreground",
+      "eyebrow": "text-xs tracking-[0.2em] uppercase"
+    }
+  },
+  "colors": {
+    "concept": "Deep Ocean & Warm Sand. Blue is the primary emotional driver, swinging from deep midnight to bright bioluminescence.",
+    "light_mode": {
+      "background": "#FDFBF7",
+      "surface": "#FFFFFF",
+      "elevated_surface": "#F4F1EA",
+      "primary": "#0A2463",
+      "primary_foreground": "#FFFFFF",
+      "accent": "#D97736",
+      "text": "#1A1A1A",
+      "muted": "#8A8A8A",
+      "border": "#E5E0D8"
+    },
+    "dark_mode": {
+      "background": "#050B14",
+      "surface": "#0A1128",
+      "elevated_surface": "#121E3B",
+      "primary": "#3B82F6",
+      "primary_foreground": "#050B14",
+      "accent": "#F59E0B",
+      "text": "#FDFBF7",
+      "muted": "#8A94A6",
+      "border": "#1E2A4A"
+    }
+  },
+  "rhythm_map_by_section": [
+    {
+      "section": "Hero (Team Building Packages)",
+      "theme": "DARK",
+      "rationale": "Establishes a premium, moody, immersive first impression. Deep ocean blue background.",
+      "style": "Massive 'Potipotgateway Resort' text in Cormorant Garamond. No full-bleed background photo. Instead, a clean, high-contrast typographic entrance."
+    },
+    {
+      "section": "Interactive Photo Strip",
+      "theme": "TRANSITION (Dark to Light)",
+      "rationale": "Acts as the bridge. Dark background fades into Sand.",
+      "style": "Asymmetric Bento Grid of 3+ user-provided team-building photos. Photos have grayscale filter, blooming into full color on hover. Clicking opens a minimalist lightbox."
+    },
+    {
+      "section": "Package Cards (Overnight, 3D/2N, Day Tour)",
+      "theme": "LIGHT",
+      "rationale": "Pricing needs absolute clarity, trust, and zero friction. Light mode is best for scanning complex data.",
+      "style": "Crisp white cards on sand background. 1px borders (#E5E0D8), no heavy drop shadows. Sharp corners or max 4px radius. 'Big House A' prominent."
+    },
+    {
+      "section": "Food & Beverages",
+      "theme": "LIGHT",
+      "rationale": "Appetizing, fresh, and clean.",
+      "style": "Editorial list style, heavily structured using typographic hierarchy rather than cards."
+    },
+    {
+      "section": "Optional Add-ons (Bonfire, Karaoke, DJ)",
+      "theme": "DARK",
+      "rationale": "These are evening/party activities. The mood should shift back to the night.",
+      "style": "Deep midnight blue background. Neon/amber accents for pricing to give a 'nightlife' feel."
+    },
+    {
+      "section": "Island Tours & Transport",
+      "theme": "LIGHT",
+      "rationale": "Sun, sea, outdoors.",
+      "style": "Airy, massive negative space (p-24 or p-32 padding)."
+    },
+    {
+      "section": "Quote Estimator & Final Booking",
+      "theme": "DARK",
+      "rationale": "The command center. Technical, high-contrast, draws the ultimate focus.",
+      "style": "Dark surface (#0A1128) with sharp blue (#3B82F6) interactive elements. Pure function mixed with high aesthetics."
+    }
+  ],
+  "motion_and_interactions": {
+    "global": "Respect prefers-reduced-motion. Use framer-motion for orchestrated reveals.",
+    "scroll_reveals": "Sections fade in and slide up slightly (y: 20, opacity: 0) triggered via useInView.",
+    "interactive_photos": "Hover state: scale up image slightly (1.05) inside a hidden-overflow container, transition filter from grayscale(100%) to grayscale(0%).",
+    "buttons": "Magnetic hover effect or a crisp background color sweep. Text color must contrast strongly on hover.",
+    "quote_estimator": "Values should count-up seamlessly when inputs change (e.g., changing pax number dynamically recalculates the 3% fee and total with a swift number roll animation)."
+  },
+  "component_guidelines": {
+    "general": "Use raw HTML/Tailwind for marketing layout sections to maintain asymmetry. Use Shadcn for the Quote Estimator forms, inputs, and dialogs.",
+    "buttons": "Pill-shaped or sharp rectangular based on the emotional context. Primary CTAs use the Blue accent.",
+    "cards": "Avoid the 'floating white box with massive shadow' AI cliché. Use flat designs with 1px precise borders.",
+    "theme_toggle": "Keep the existing FloatingThemeSwitch, but style it elegantly (perhaps glassmorphism: backdrop-blur-xl bg-white/20 dark:bg-black/40 border border-white/10)."
+  },
+  "donts": [
+    "DO NOT use emojis anywhere in the design or labels (e.g., no 🏠 Big House).",
+    "DO NOT use 'Inter', 'Roboto', or 'Open Sans' for headings.",
+    "DO NOT center-align everything. Use strong left alignments and asymmetric grids.",
+    "DO NOT use purple/pink/generic 'SaaS' gradients. Stick to the Blue/Sand palette.",
+    "DO NOT use completely transparent backgrounds for headers or overlays."
+  ],
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": "1. Prioritize pre-existing components in src/components/ui. 2. Implement the Light/Dark rhythm map exactly as specified, using Tailwind's standard classes alongside context wrappers if needed. 3. DO NOT output React (.tsx) files if the repository uses (.js/.jsx). Assume standard React+Vite or Next.js plain JS structures if no TS config exists. 4. Use Lucide-react for all iconography (NO EMOJIS). 5. CRITICAL: Add `data-testid` attributes to ALL interactive elements (buttons, inputs, toggles, form submits, estimator totals) using kebab-case role-based naming (e.g., `data-testid=\"quote-submit-button\"`). 6. Create depth through layered design and glassmorphism (backdrop-blur-xl). 7. Never use placeholder URLs for photos; use ONLY the props or specific user-uploaded asset paths handled in the frontend logic.",
+  "implementation_notes": "Define colors in tailwind.config.js extending the base palette. For the alternating section themes, use explicit dark classes (e.g., `<section className=\"bg-slate-950 text-white dark\">`) on specific wrappers if overriding the global theme, OR rely on the global toggle to swap the whole page. Given the user wants a 'play with the colors' rhythm, consider hardcoding specific sections to dark/light palettes regardless of the global toggle, OR let the global toggle invert the rhythm map (Day becomes Night, Night becomes Day)."
+}

@@ -1,0 +1,18 @@
+{
+  "summary": "Retest of Upper Log House cold-shower disclosure after main agent fixed startup.py ROOM_FIELD_SYNC. Backend + Frontend now confirmed to render the updated description. Regression on T&C checkboxes (tb-terms-checkbox, cb-terms-checkbox) verified via code inspection.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/test_reports/iteration_9.json"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Duplication risk: description text lives in both /app/backend/catalog.py ROOMS_SEED and /app/backend/startup.py ROOM_FIELD_SYNC. Any future edit to one but not the other will regress this bug — consider a single source of truth (import ROOMS_SEED into startup.py to derive ROOM_FIELD_SYNC) to eliminate drift."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "Not required for this retest",
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Bug is FIXED. Verified via curl: GET /api/rooms/room_loghouse_upper and GET /api/rooms both return description containing 'units B1, B2, B3 & B8 have cold shower only — hot shower available in B4–B7.'. On /rooms UI (Loghouse Villa filter), Upper Log House B1 to B8 card's .line-clamp-3 <p> textContent contains the full disclosure. Lower Log House B4-B7 card is unchanged (no cold-shower text). T&C regression: code review confirms tb-terms-checkbox and cb-terms-checkbox exist with submit buttons disabled={isProcessing || !agreedToTerms}.",
+  "rca of the issue": "Original issue: startup.py's ROOM_FIELD_SYNC on-boot upsert overwrote catalog.py ROOMS_SEED descriptions with a stale hard-coded string that lacked the cold-shower disclosure, so backend served the pre-update text and frontend rendered it. Fix: main agent updated ROOM_FIELD_SYNC['room_loghouse_upper']['description'] to match ROOMS_SEED and restarted backend. Mitigation recommendation above."
+}

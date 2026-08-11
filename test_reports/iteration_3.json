@@ -1,0 +1,26 @@
+{
+  "summary": "Frontend-only UI regression test for FloatingThemeSwitch rewrite + emoji removal from HomePage menu tabs and activity cards. All targeted changes verified successfully.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Hero (light mode)", "issues": ["Primary hero CTA 'BOOK NOW' pill renders as dark navy background with dark text — very low contrast in light mode. Pre-existing issue, not caused by this iteration's changes, but flagging for follow-up."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "FloatingThemeSwitch: clean rewrite, no emoji/icon, uses role=switch + aria-checked correctly. Thumb slides via transform: translateX(100%) — computed to matrix 61px (correct for width 128px w/ padding).",
+    "Consider tokenising the hardcoded slate colors (#e2e8f0, #1e293b, #94a3b8, #64748b, #f8fafc, #fbbf24) in .theme-switch* rules into CSS vars to match the rest of the design tokens.",
+    "The .theme-switch-label uses font-family 'Inter' which is not imported at the top of App.css (only Poppins/Playfair/Cormorant/Outfit/Fraunces are). It will fall back to system-ui. Either import Inter or switch to 'Outfit' for consistency with the rest of the UI.",
+    "Follow-up (out of scope): hero primary CTA in light mode has poor contrast — dark navy on already-dim hero image."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped per request)", "frontend": "100% for the requested scope"},
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Verified: (1) [data-testid=theme-switch-toggle] contains text 'Light Dark' (rendered UPPERCASE via CSS), no emojis in innerHTML, bounding box = 128x34 px. (2) Toggle click flips html.dark class; thumb transform is 'none' in light mode and matrix(1,0,0,1,61,0) in dark mode (slides right). Toggle bounding box identical across modes (same x,y,w,h). (3) Menu tabs [data-testid=menu-tab-restaurant|meals|bar] contain only text 'RESTAURANT'/'ALL MEALS'/'BAR' — zero emoji chars. (4) All 9 activity cards (karaoke, bonfire, mobile_bar, massage, manipedi, live_band, dj, fire_dancing, conference) contain an <svg> element and zero emoji chars. (5) Hero H1 'Book your stay. Right this second.' visible in both modes. (6) /booking/team-building?pkg=3d2n&pax=30 and /booking/custom?guests=8 both load without runtime errors; addon-related test-ids render (11 and 10 matches respectively). 401 console errors observed are pre-existing (unrelated to this change, likely /api/auth/me while unauthenticated). No further retesting needed for this scope.",
+  "rca of the issue": "N/A - regression test only, all changes verified working"
+}
